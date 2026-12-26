@@ -1,0 +1,71 @@
+/* Shared by every page: colors, background, page width, footer */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #0275b8;
+  --dark:    #014d7a;
+  --darker:  #013a5c;
+  --card-bg: #ffffff;
+  --accent:  #0275b8;
+  --text:    #1a1a1a;
+  --muted:   #5c5c5c;
+  --border:  #d0dde8;
+  --grey:    #828282;
+}
+
+html, body {
+  min-height: 100vh;
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath opacity='.08' d='M0 18.5h72M54.5 0v72m-36-72v72M0 54.5h72' stroke='%23fff' stroke-width='.5'/%3E%3Cpath opacity='.3' d='M36 0 0 36M36 0l36 36M0 0l72 72m0-72L0 72m0-36 36 36m36-36L36 72' stroke='%23fff' stroke-dasharray='2,2'/%3E%3C/svg%3E");
+  background-size: 72px 72px;
+  background-repeat: repeat;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: var(--wrap, 1000px);
+  margin: 0 auto;
+  padding: 56px 24px 100px;
+}
+
+footer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 10;
+  background: rgba(1, 26, 40, 0.75);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 10px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.footer-left { display: flex; gap: 24px; align-items: center; }
+.footer-right { display: flex; gap: 24px; }
+footer a { color: rgba(255,255,255,0.3); text-decoration: none; transition: color 0.15s; }
+footer a:hover { color: #ffffff; }
+.footer-dot { width: 6px; height: 6px; background: rgba(255,255,255,0.4); border-radius: 1px; display: inline-block; margin-right: 8px; }
+
+@media (max-width: 900px) {
+  footer { flex-direction: column; gap: 6px; padding: 10px 16px; text-align: center; }
+  .footer-left, .footer-right { justify-content: center; }
+}

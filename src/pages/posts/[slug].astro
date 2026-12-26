@@ -1,0 +1,228 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { newest, day } from '../../site';
+
+export async function getStaticPaths() {
+  return (await newest('posts')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<Base title={entry.data.title} description={entry.data.excerpt} width="800px">
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="hero-left">
+        <a href="/posts" class="hero-back">← Posts</a>
+        <div class="hero-divider"></div>
+        <div class="hero-title">Notes</div>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="article-header">
+        <div class="article-title">{entry.data.title}</div>
+        <div class="article-meta">
+          <span class="article-date">{day(entry.data.date)}</span>
+          {entry.data.tags.length > 0 && (
+            <div class="article-tags">
+              {entry.data.tags.map((t) => <span class="article-tag">{t}</span>)}
+            </div>
+          )}
+        </div>
+      </div>
+      <div class="article-body"><Content /></div>
+    </div>
+
+  </div>
+</Base>
+
+<style is:global>
+.hero {
+  background: rgba(1, 26, 40, 0.55);
+  backdrop-filter: blur(2px);
+  border-radius: 4px;
+  padding: 40px 52px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.08), transparent);
+}
+
+.hero-left { display: flex; align-items: center; gap: 24px; }
+
+.hero-back {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.hero-back:hover { color: #ffffff; }
+
+.hero-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.1);
+}
+
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 40px;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* ARTICLE CARD */
+.article {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.article-header {
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.article-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 40px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+
+.article-meta {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.article-date {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--border);
+}
+
+.article-tags {
+  display: flex;
+  gap: 6px;
+}
+
+.article-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 1px 8px;
+  border-radius: 2px;
+}
+
+/* BODY */
+.article-body {
+  padding: 40px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.article-body h1,
+.article-body h2,
+.article-body h3 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  margin: 28px 0 12px;
+}
+
+.article-body h1 { font-size: 32px; }
+.article-body h2 { font-size: 26px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.article-body h3 { font-size: 20px; }
+
+.article-body p { margin-bottom: 16px; }
+
+.article-body blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 8px 16px;
+  margin: 16px 0;
+  color: var(--muted);
+  background: #f5f8fb;
+}
+
+.article-body code {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  background: #f0f4f8;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.article-body pre {
+  background: var(--darker);
+  color: #e0e8f0;
+  padding: 20px 24px;
+  margin: 16px 0;
+  overflow-x: auto;
+  border-radius: 4px;
+}
+
+.article-body pre code {
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 0;
+}
+
+/* keep big screenshots inside the card */
+.article-body img { max-width: 100%; height: auto; }
+.article-body a { color: var(--accent); }
+.article-body ul, .article-body ol { padding-left: 24px; margin-bottom: 16px; }
+.article-body li { margin-bottom: 6px; }
+.article-body hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+.article-body strong { color: var(--text); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; align-items: flex-start; padding: 28px; gap: 16px; }
+  .hero-title { font-size: 28px; }
+  .article-header { padding: 24px; }
+  .article-title { font-size: 28px; }
+  .article-body { padding: 24px; }
+}
+</style>

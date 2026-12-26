@@ -1,0 +1,194 @@
+---
+import Base from '../../layouts/Base.astro';
+import { newest } from '../../site';
+
+export async function getStaticPaths() {
+  return (await newest('gallery')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+<Base title={`${entry.data.title} — Gallery`} description={entry.data.description}>
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="hero-left">
+        <a href="/gallery" class="hero-back">← Gallery</a>
+        <div class="hero-divider"></div>
+        <div class="hero-title">{entry.data.title}</div>
+      </div>
+      {entry.data.category && (
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.3em;color:rgba(255,255,255,0.3);text-transform:uppercase;">
+          {entry.data.category}
+        </div>
+      )}
+    </div>
+
+    <div class="image-card">
+      <div class="image-frame">
+        {entry.data.image
+          ? <img src={entry.data.image.src} width={entry.data.image.width} height={entry.data.image.height} alt={entry.data.title} />
+          : <div class="image-no-img">No image</div>
+        }
+      </div>
+    </div>
+
+    {entry.data.description && (
+      <div class="info-card">
+        <div class="info-content">
+          <div class="item-title">{entry.data.title}</div>
+          {entry.data.category && <div class="item-category">{entry.data.category}</div>}
+          <div class="item-desc">{entry.data.description}</div>
+        </div>
+      </div>
+    )}
+
+  </div>
+</Base>
+
+<style>
+.hero {
+  background: rgba(1, 26, 40, 0.55);
+  backdrop-filter: blur(2px);
+  border-radius: 4px;
+  padding: 40px 52px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.08), transparent);
+}
+
+.hero-left { display: flex; align-items: center; gap: 24px; }
+
+.hero-back {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.hero-back:hover { color: #ffffff; }
+
+.hero-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.1);
+}
+
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 40px;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* IMAGE CARD */
+.image-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+  margin-bottom: 12px;
+}
+
+.image-frame {
+  background: #0a0a0a;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.image-frame img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.image-no-img {
+  padding: 80px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #444;
+}
+
+/* INFO CARD */
+.info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.info-card::before {
+  content: '';
+  display: block;
+  height: 3px;
+  background: var(--border);
+}
+
+.info-content {
+  padding: 32px 40px;
+}
+
+.item-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 36px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  margin-bottom: 12px;
+}
+
+.item-category {
+  display: inline-block;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 2px 10px;
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+
+.item-desc {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; align-items: flex-start; padding: 28px; gap: 16px; }
+  .hero-title { font-size: 28px; }
+  .info-content { padding: 24px; }
+  .item-title { font-size: 28px; }
+}
+</style>

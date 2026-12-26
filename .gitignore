@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# Never commit Orbiter data (it holds logins) or unfinished posts
+*.pod
+*.pod-*
+drafts/
+*.tgz

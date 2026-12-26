@@ -1,0 +1,495 @@
+---
+import Base from '../layouts/Base.astro';
+import { newest } from '../site';
+
+const [latestPost]    = await newest('posts');
+const [latestProject] = await newest('projects');
+const [latestGallery] = await newest('gallery');
+---
+<Base bodyClass="home" description="Designer, tinkerer, and builder of things both digital and analog.">
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-tag">Portfolio // Carson Lab</div>
+        <div class="hero-name">Carson</div>
+        <div class="hero-desc">Designer, tinkerer, and builder of things both digital and analog.</div>
+      </div>
+      <div class="hero-right">
+        <a href="/posts" class="hero-nav-link">Posts</a>
+        <div class="hero-rule"></div>
+        <a href="/projects" class="hero-nav-link">Projects</a>
+        <div class="hero-rule"></div>
+        <a href="/gallery" class="hero-nav-link">Gallery</a>
+      </div>
+    </div>
+
+    <div class="col-grid">
+
+      <div class="col-card">
+        <div class="col-index">// 01</div>
+        <a href="/posts" class="col-title-link">
+          <div class="col-title">Posts</div>
+        </a>
+        <div class="col-desc">writings & thoughts</div>
+        {latestPost && (
+          <>
+            <div class="col-latest-label">Latest</div>
+            <a href={`/posts/${latestPost.id}`} class="col-latest-link">{latestPost.data.title}</a>
+          </>
+        )}
+        <a href="/posts" class="col-arrow">↗</a>
+      </div>
+
+      <div class="col-card">
+        <div class="col-index">// 02</div>
+        <a href="/projects" class="col-title-link">
+          <div class="col-title">Projects</div>
+        </a>
+        <div class="col-desc">work & experiments</div>
+        {latestProject && (
+          <>
+            <div class="col-latest-label">Latest</div>
+            <a href={`/projects/${latestProject.id}`} class="col-latest-link">{latestProject.data.title}</a>
+          </>
+        )}
+        <a href="/projects" class="col-arrow">↗</a>
+      </div>
+
+      <div class="col-card">
+        <div class="col-index">// 03</div>
+        <a href="/gallery" class="col-title-link">
+          <div class="col-title">Gallery</div>
+        </a>
+        <div class="col-desc">photos & drawings</div>
+        {latestGallery && (
+          <>
+            <div class="col-latest-label">Latest</div>
+            <a href={`/gallery/${latestGallery.id}`} class="col-latest-link">{latestGallery.data.title}</a>
+          </>
+        )}
+        <a href="/gallery" class="col-arrow">↗</a>
+      </div>
+
+      <!-- mobile theme card — only visible on portrait mobile via CSS -->
+      <div class="theme-card">
+        <div class="col-index">// 04</div>
+        <div class="theme-card-title">Theme</div>
+        <div class="theme-swatches">
+          <button class="swatch swatch-blue"  data-theme="blue"  title="Blue"  aria-label="Blue theme"></button>
+          <button class="swatch swatch-grey"  data-theme="grey"  title="Grey"  aria-label="Grey theme"></button>
+          <button class="swatch swatch-green" data-theme="green" title="Green" aria-label="Green theme"></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- desktop floating switcher -->
+  <div class="theme-switcher">
+    <div class="theme-switcher-label">Theme</div>
+    <div class="theme-swatches">
+      <button class="swatch swatch-blue"  data-theme="blue"  title="Blue"  aria-label="Blue theme"></button>
+      <button class="swatch swatch-grey"  data-theme="grey"  title="Grey"  aria-label="Grey theme"></button>
+      <button class="swatch swatch-green" data-theme="green" title="Green" aria-label="Green theme"></button>
+    </div>
+  </div>
+</Base>
+
+<script is:inline>
+const THEMES = ['blue', 'grey', 'green'];
+const STORAGE_KEY = 'carson-lab-theme';
+
+function applyTheme(theme) {
+  document.body.classList.remove(...THEMES.map(t => `theme-${t}`));
+  if (theme !== 'blue') document.body.classList.add(`theme-${theme}`);
+  document.querySelectorAll('.swatch').forEach(s => {
+    s.classList.toggle('active', s.dataset.theme === theme);
+  });
+  localStorage.setItem(STORAGE_KEY, theme);
+}
+
+// init from storage
+const saved = localStorage.getItem(STORAGE_KEY) || 'blue';
+applyTheme(saved);
+
+// wire up all swatches (desktop + mobile card)
+document.querySelectorAll('.swatch').forEach(swatch => {
+  swatch.addEventListener('click', () => applyTheme(swatch.dataset.theme));
+});
+</script>
+
+<style is:global>
+/* The homepage has its own warm palette, plus the theme switcher */
+body.home {
+  --bg:      #0275b8;
+  --dark:    #014d7a;
+  --darker:  #013a5c;
+  --card-bg: #E8C97A;
+  --accent:  #C65912;
+  --text:    #1a1a1a;
+  --muted:   #5c5c5c;
+  --border:  #CC6B2C;
+  --grey:    #CC6B2C;
+  transition: background 0.3s ease;
+}
+
+body.home.theme-grey {
+  --bg:      #747278;
+  --dark:    #4a484c;
+  --darker:  #333135;
+  --card-bg: #E8E0D8;
+  --accent:  #9c3a1a;
+  --text:    #1a1a1a;
+  --muted:   #5c5c5c;
+  --border:  #8a6a5a;
+  --grey:    #8a6a5a;
+}
+
+body.home.theme-green {
+  --bg:      #575a47;
+  --dark:    #3a3d2e;
+  --darker:  #2a2d20;
+  --card-bg: #d8dfc0;
+  --accent:  #8a6a1a;
+  --text:    #1a1a1a;
+  --muted:   #4a4a3a;
+  --border:  #7a7a50;
+  --grey:    #7a7a50;
+}
+
+
+body.home::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath opacity='.045' d='M0 18.5h72M54.5 0v72m-36-72v72M0 54.5h72' stroke='%23fff' stroke-width='.5'/%3E%3Cpath opacity='.3' d='M36 0 0 36M36 0l36 36M0 0l72 72m0-72L0 72m0-36 36 36m36-36L36 72' stroke='%23fff' stroke-dasharray='2,2'/%3E%3C/svg%3E");
+}
+
+.hero {
+  background: rgba(1, 26, 40, 0.55);
+  backdrop-filter: blur(2px);
+  border-radius: 4px;
+  padding: 52px 52px 48px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.08), transparent);
+}
+
+.hero-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.35em;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.hero-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 96px;
+  color: #ffffff;
+  line-height: 0.9;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hero-desc {
+  font-size: 14px;
+  color: rgba(255,255,255,0.4);
+  max-width: 340px;
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+.hero-right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.hero-nav-link {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.hero-nav-link:hover { color: #ffffff; }
+
+.hero-rule {
+  width: 24px;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  align-self: flex-end;
+}
+
+.col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.col-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px 24px 56px;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s, background 0.3s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.col-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+
+.col-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.col-card:hover::before { background: var(--accent); }
+
+.col-index {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--border);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.col-title-link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.col-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.15s;
+}
+
+.col-title-link:hover .col-title { color: var(--accent); }
+
+.col-desc {
+  font-size: 12px;
+  color: var(--grey);
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+}
+
+.col-latest-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--border);
+  margin-bottom: 4px;
+}
+
+.col-latest-link {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.4;
+  display: block;
+  transition: color 0.15s;
+}
+
+.col-latest-link:hover { color: var(--accent); }
+
+.col-arrow {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--border);
+  text-decoration: none;
+  transition: color 0.2s, transform 0.2s;
+  z-index: 1;
+}
+
+.col-arrow:hover {
+  color: var(--accent);
+  transform: translate(3px, -3px);
+}
+
+/* THEME SWITCHER — desktop floating panel */
+.theme-switcher {
+  position: fixed;
+  bottom: 56px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.theme-switcher-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 2px;
+}
+
+.theme-swatches {
+  display: flex;
+  gap: 8px;
+  background: rgba(1, 26, 40, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+  position: relative;
+}
+
+.swatch:hover { transform: scale(1.15); }
+
+.swatch.active {
+  border-color: rgba(255,255,255,0.8);
+}
+
+.swatch-blue  { background: #0275b8; }
+.swatch-grey  { background: #747278; }
+.swatch-green { background: #575a47; }
+
+/* mobile theme card — hidden on desktop */
+.theme-card {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 36px 28px;
+  }
+  .hero-name { font-size: 64px; }
+  .hero-right {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+  .hero-rule {
+    width: 1px;
+    height: 24px;
+    align-self: center;
+  }
+  .col-grid { grid-template-columns: 1fr; }
+  .col-card { padding-bottom: 48px; }
+}
+
+/* portrait mobile — hide floating switcher, show card instead */
+@media (max-width: 600px) and (orientation: portrait) {
+  .theme-switcher { display: none; }
+
+  .theme-card {
+    display: block;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .theme-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--border);
+  }
+
+  .theme-card .col-index {
+    margin-bottom: 16px;
+  }
+
+  .theme-card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+
+  .theme-card .theme-swatches {
+    background: rgba(1,26,40,0.1);
+    border-color: rgba(0,0,0,0.1);
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .theme-card .swatch {
+    width: 28px;
+    height: 28px;
+  }
+
+  .theme-card .swatch.active {
+    border-color: rgba(0,0,0,0.5);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-name { font-size: 48px; }
+  .wrap { padding: 24px 16px 100px; }
+  .hero { padding: 28px 20px; }
+  .hero-right { flex-wrap: wrap; }
+}
+</style>

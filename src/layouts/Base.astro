@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import { links } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+  width?: string;
+}
+const { title, description, bodyClass, width } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title ? `${title} — Carson Lab` : 'Carson Lab'}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body class={bodyClass} style={width && `--wrap: ${width}`}>
+  <slot />
+
+  <footer>
+    <div class="footer-left">
+      <span><span class="footer-dot"></span>Carson Lab</span>
+      <span>© {new Date().getFullYear()}</span>
+    </div>
+    <div class="footer-right">
+      {links.map((l) => <a href={l.url}>{l.label}</a>)}
+    </div>
+  </footer>
+</body>
+</html>

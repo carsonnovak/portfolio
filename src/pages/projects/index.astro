@@ -1,0 +1,208 @@
+---
+import Base from '../../layouts/Base.astro';
+import { newest } from '../../site';
+const projects = await newest('projects');
+---
+<Base title="Projects">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-left">
+        <a href="/" class="hero-back">← Home</a>
+        <div class="hero-divider"></div>
+        <div class="hero-title">Projects</div>
+      </div>
+      <div class="hero-count">{projects.length} {projects.length === 1 ? 'entry' : 'entries'}</div>
+    </div>
+
+    <div class="project-grid">
+      {projects.length === 0
+        ? <div class="empty">No projects yet</div>
+        : projects.map(project => (
+          <a href={project.data.url ?? `/projects/${project.id}`} class="project-card" target={project.data.url ? '_blank' : undefined}>
+            <div class="project-title">{project.data.title}</div>
+            {project.data.description && <div class="project-desc">{project.data.description}</div>}
+            {project.data.tags.length > 0 && (
+              <div class="project-tags">
+                {project.data.tags.map((t) => <span class="project-tag">{t}</span>)}
+              </div>
+            )}
+            <span class="project-arrow">↗</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+.hero {
+  background: rgba(1, 26, 40, 0.55);
+  backdrop-filter: blur(2px);
+  border-radius: 4px;
+  padding: 40px 52px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.08), transparent);
+}
+
+.hero-left { display: flex; align-items: center; gap: 24px; }
+
+.hero-back {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.hero-back:hover { color: #ffffff; }
+
+.hero-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.1);
+}
+
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 56px;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hero-count {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.project-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px 28px 56px;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.project-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+
+.project-card:hover {
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+  transform: translateY(-2px);
+}
+
+.project-card:hover::before { background: var(--accent); }
+
+.project-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+  transition: color 0.15s;
+}
+
+.project-card:hover .project-title { color: var(--accent); }
+
+.project-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.project-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.project-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 1px 8px;
+  border-radius: 2px;
+}
+
+.project-arrow {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--border);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.project-card:hover .project-arrow {
+  color: var(--accent);
+  transform: translate(3px, -3px);
+}
+
+.empty {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 64px;
+}
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; align-items: flex-start; padding: 28px; gap: 16px; }
+  .hero-title { font-size: 40px; }
+  .project-grid { grid-template-columns: 1fr; }
+}
+</style>

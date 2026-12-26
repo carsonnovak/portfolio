@@ -1,0 +1,226 @@
+---
+import Base from '../../layouts/Base.astro';
+import { newest, day } from '../../site';
+const posts = await newest('posts');
+---
+<Base title="Posts">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-left">
+        <a href="/" class="hero-back">← Home</a>
+        <div class="hero-divider"></div>
+        <div class="hero-title">Posts</div>
+      </div>
+      <div class="hero-count">{posts.length} {posts.length === 1 ? 'entry' : 'entries'}</div>
+    </div>
+
+    <div class="post-list">
+      {posts.length === 0
+        ? <div class="empty">No posts yet</div>
+        : posts.map(post => (
+          <a href={`/posts/${post.id}`} class="post-card">
+            <div class="post-title">{post.data.title}</div>
+            {post.data.excerpt && <div class="post-excerpt">{post.data.excerpt}</div>}
+            <div class="post-meta">
+              <span class="post-date">{day(post.data.date)}</span>
+              {post.data.tags.length > 0 && (
+                <div class="post-tags">
+                  {post.data.tags.map((t) => <span class="post-tag">{t}</span>)}
+                </div>
+              )}
+            </div>
+            <span class="post-arrow">↗</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+.hero {
+  background: rgba(1, 26, 40, 0.55);
+  backdrop-filter: blur(2px);
+  border-radius: 4px;
+  padding: 40px 52px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.08), transparent);
+}
+
+.hero-left { display: flex; align-items: center; gap: 24px; }
+
+.hero-back {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.hero-back:hover { color: #ffffff; }
+
+.hero-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.1);
+}
+
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 56px;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hero-count {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+}
+
+/* POST LIST */
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.post-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px 28px;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.post-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 3px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+
+.post-card:hover {
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+  transform: translateY(-2px);
+}
+
+.post-card:hover::before { background: var(--accent); }
+
+.post-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  transition: color 0.15s;
+}
+
+.post-card:hover .post-title { color: var(--accent); }
+
+.post-excerpt {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.post-meta {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.post-date {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--border);
+}
+
+.post-tags {
+  display: flex;
+  gap: 6px;
+}
+
+.post-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 1px 8px;
+  border-radius: 2px;
+}
+
+.post-arrow {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--border);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.post-card:hover .post-arrow {
+  color: var(--accent);
+  transform: translateY(-50%) translate(3px, -3px);
+}
+
+.empty {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 64px;
+}
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; align-items: flex-start; padding: 28px; gap: 16px; }
+  .hero-title { font-size: 40px; }
+}
+</style>

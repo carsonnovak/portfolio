@@ -1,0 +1,192 @@
+---
+import Base from '../../layouts/Base.astro';
+import { newest } from '../../site';
+const gallery = await newest('gallery');
+---
+<Base title="Gallery">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-left">
+        <a href="/" class="hero-back">← Home</a>
+        <div class="hero-divider"></div>
+        <div class="hero-title">Gallery</div>
+      </div>
+      <div class="hero-count">{gallery.length} {gallery.length === 1 ? 'item' : 'items'}</div>
+    </div>
+
+    <div class="gallery-grid">
+      {gallery.length === 0
+        ? <div class="empty">No items yet</div>
+        : gallery.map(item => (
+          <a href={`/gallery/${item.id}`} class="gallery-item">
+            {item.data.image
+              ? <img src={item.data.image.src} width={item.data.image.width} height={item.data.image.height} alt={item.data.title} class="gallery-img" loading="lazy" />
+              : <div class="gallery-no-img">No image</div>
+            }
+            <div class="gallery-info">
+              <div class="gallery-title">{item.data.title}</div>
+              {item.data.category && <div class="gallery-category">{item.data.category}</div>}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+.hero {
+  background: rgba(1, 26, 40, 0.55);
+  backdrop-filter: blur(2px);
+  border-radius: 4px;
+  padding: 40px 52px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255,255,255,0.2), rgba(255,255,255,0.08), transparent);
+}
+
+.hero-left { display: flex; align-items: center; gap: 24px; }
+
+.hero-back {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+
+.hero-back:hover { color: #ffffff; }
+
+.hero-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.1);
+}
+
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 56px;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hero-count {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.gallery-item {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.gallery-item:hover {
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+  transform: translateY(-2px);
+}
+
+.gallery-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gallery-no-img {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--border);
+}
+
+.gallery-info {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.gallery-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+  transition: color 0.15s;
+}
+
+.gallery-item:hover .gallery-title { color: var(--accent); }
+
+.gallery-category {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--border);
+}
+
+.empty {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 64px;
+}
+
+@media (max-width: 900px) {
+  .hero { flex-direction: column; align-items: flex-start; padding: 28px; gap: 16px; }
+  .hero-title { font-size: 40px; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .gallery-grid { grid-template-columns: 1fr; }
+}
+</style>
